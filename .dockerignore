@@ -1,0 +1,15 @@
+**
+!astro.config.mjs
+!package.json
+!package-lock.json
+!tsconfig.json
+!tokens.css
+!public
+!public/**
+!src
+!src/**
+**/.env*
+**/.aws
+**/.aws/**
+**/*.pem
+**/*.key

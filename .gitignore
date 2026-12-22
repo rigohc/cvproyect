@@ -6,7 +6,8 @@ node_modules
 dist
 .cursor
 .env
-.env.example
+.env.*
+!.env.example
 .vercel
 .DS_Store
 .idea
@@ -22,3 +23,5 @@ dist
 .env.test.local
 .hallmark
 .astro
+.aws/
+.deploy.lock

@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { getSecret } from "astro:env/server";
 import { parseJsonResponse } from "../../lib/contact/parseJsonResponse";
 
 export const prerender = false;
@@ -17,10 +18,7 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= MAX_EMAIL;
 }
 
-async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
-  const secret = import.meta.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
-
+async function verifyTurnstile(secret: string, token: string, ip: string | null): Promise<boolean> {
   const body = new URLSearchParams({
     secret,
     response: token,
@@ -65,14 +63,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       return new Response(JSON.stringify({ ok: false, error: "Datos inválidos." }), { status: 400 });
     }
 
-    const turnstileSecret = import.meta.env.TURNSTILE_SECRET_KEY;
+    const turnstileSecret = getSecret("TURNSTILE_SECRET_KEY");
     const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     if (turnstileSecret && turnstileSiteKey) {
       const token = sanitize(body.turnstileToken, 2048);
       if (!token) {
         return new Response(JSON.stringify({ ok: false, error: "Verificación anti-bots requerida." }), { status: 400 });
       }
-      const valid = await verifyTurnstile(token, clientAddress ?? null);
+      const valid = await verifyTurnstile(turnstileSecret, token, clientAddress ?? null);
       if (!valid) {
         return new Response(JSON.stringify({ ok: false, error: "Verificación anti-bots fallida." }), { status: 403 });
       }

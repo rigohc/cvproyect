@@ -1,7 +1,9 @@
 import type { APIRoute } from "astro";
+import { getSecret } from "astro:env/server";
 import OpenAI from "openai";
 import { contact, experience, profile, skills } from "../../data/cv";
 import { featuredProjects } from "../../data/portfolio";
+import { technologyExperience } from "../../data/technologyExperience";
 import { assistantAnswerService } from "../../lib/assistant/AssistantAnswerService";
 
 export const prerender = false;
@@ -13,6 +15,12 @@ const portfolioContext = JSON.stringify({
   experience,
   skills,
   featuredProjects,
+  technologyExperience: technologyExperience.map(({ name, experience, summary, proof }) => ({
+    name,
+    experience,
+    summary,
+    proof,
+  })),
   contact: {
     email: contact.email,
     location: contact.location,
@@ -42,12 +50,19 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const trimmed = message.trim().slice(0, maxMessageLength);
+  const technologyAnswer = assistantAnswerService.findTechnologyAnswer(trimmed);
 
-  if (!import.meta.env.OPENAI_API_KEY) {
+  // Technology questions use the same verified evidence shown in the map.
+  if (technologyAnswer) {
+    return Response.json({ text: technologyAnswer, source: "local" });
+  }
+
+  const apiKey = getSecret("OPENAI_API_KEY");
+  if (!apiKey) {
     return Response.json({ text: assistantAnswerService.findLocalAnswer(trimmed), source: "local" });
   }
 
-  const openai = new OpenAI({ apiKey: import.meta.env.OPENAI_API_KEY });
+  const openai = new OpenAI({ apiKey });
 
   try {
     const response = await openai.chat.completions.create({

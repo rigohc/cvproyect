@@ -139,6 +139,7 @@ export default function PortfolioApp({
           <p className="pf-mission">{portfolioHeadline.mission}</p>
           <div className="pf-hero-actions no-print">
             <a href="#projects" className="cta-link">Ver proyectos</a>
+            <a href="/demos" className="cta-link cta-link--outline">Probar demo</a>
             <MagneticButton href={`mailto:${email}`}>Hablemos →</MagneticButton>
           </div>
         </div>

@@ -127,6 +127,7 @@
   border-radius: 6px;
   font-size: 11px;
   line-height: 1.55;
+  white-space: pre-line;
 }
 .assistant-msg--assistant {
   justify-self: start;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { assistantAnswerService } from "../../lib/assistant/AssistantAnswerService";
 import AudioPlayerWidget from "./AudioPlayerWidget";
@@ -10,7 +10,7 @@ interface Message {
   source?: "ai" | "local";
 }
 
-const quickQuestions = ["¿Qué puedes contarme?", "Ver proyectos", "¿Cuál es tu stack?"];
+const quickQuestions = ["Experiencia en PHP y Laravel", "Ver proyectos", "¿Cuál es tu stack?"];
 
 function RobotMark({ active = false }: { active?: boolean }) {
   return (
@@ -47,8 +47,8 @@ export default function PortfolioAssistant() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
 
-  const send = async () => {
-    const text = input.trim();
+  const send = useCallback(async (question?: string) => {
+    const text = (question ?? input).trim();
     if (!text || isLoading) return;
 
     setMessages((prev) => [...prev, { role: "user", text }]);
@@ -65,7 +65,8 @@ export default function PortfolioAssistant() {
       const result = (await response.json()) as { text?: string; error?: string; source?: string };
 
       if (response.ok && result.text) {
-        setMessages((prev) => [...prev, { role: "assistant", text: result.text!, source: "ai" }]);
+        const source = result.source === "local" ? "local" : "ai";
+        setMessages((prev) => [...prev, { role: "assistant", text: result.text!, source }]);
         setAudioText(result.text);
         return;
       }
@@ -87,7 +88,20 @@ export default function PortfolioAssistant() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [input, isLoading]);
+
+  useEffect(() => {
+    const handleTechnologyQuestion = (event: Event) => {
+      const question = (event as CustomEvent<{ question?: string }>).detail?.question;
+      if (!question) return;
+
+      setOpen(true);
+      void send(question);
+    };
+
+    window.addEventListener("portfolio:ask-assistant", handleTechnologyQuestion);
+    return () => window.removeEventListener("portfolio:ask-assistant", handleTechnologyQuestion);
+  }, [send]);
 
   const askQuickQuestion = (question: string) => {
     setInput(question);
@@ -145,7 +159,7 @@ export default function PortfolioAssistant() {
                 <div key={i} className={`assistant-msg assistant-msg--${msg.role}`}>
                   {msg.text}
                   {msg.role === "assistant" && msg.source === "local" && i > 0 ? (
-                    <em className="assistant-tag">respuesta local</em>
+                    <em className="assistant-tag">basado en el CV</em>
                   ) : null}
                 </div>
               ))}
@@ -162,11 +176,11 @@ export default function PortfolioAssistant() {
                 id="assistant-question"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && send()}
+                onKeyDown={(e) => e.key === "Enter" && void send()}
                 placeholder="¿Qué construiste en Andromeda?"
                 aria-disabled={isLoading}
               />
-              <button type="button" onClick={send} disabled={isLoading || !input.trim()} aria-label="Enviar mensaje">
+              <button type="button" onClick={() => void send()} disabled={isLoading || !input.trim()} aria-label="Enviar mensaje">
                 →
               </button>
             </div>

@@ -1,0 +1,100 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PaymentLab from "../../components/demos/PaymentLab";
+import { architectureLayers, evolutionSteps } from "../../data/demos";
+---
+
+<Layout
+  title="Payment Lab — Rigoberto Hernández Cruz"
+  description="Demo interactivo de arquitectura de pagos: REST, JWT, idempotencia, SAGA, eventos y compensaciones."
+>
+  <div class="payment-lab-page">
+    <header class="demo-nav">
+      <a class="demo-wordmark" href="/" aria-label="Volver al portafolio">
+        <span>RC</span>
+        <strong>Payment Lab</strong>
+      </a>
+      <a class="demo-nav-action" href="#simulator">Ejecutar demo ↓</a>
+    </header>
+
+    <main>
+      <section class="demo-intro">
+        <div class="demo-intro-copy">
+          <p class="demo-context">Laboratorio de integración · datos sintéticos</p>
+          <h1>Simula el pago. Sigue la transacción.</h1>
+          <p>
+            Un recorrido ejecutable por autenticación, idempotencia, eventos y compensaciones.
+            El proveedor y SPEI están simulados: aquí no se mueve dinero ni se capturan credenciales reales.
+          </p>
+          <div class="demo-stack" aria-label="Tecnologías representadas">
+            <span>React 19</span>
+            <span>.NET 8</span>
+            <span>MySQL 8</span>
+            <span>RabbitMQ</span>
+            <span>AWS</span>
+          </div>
+        </div>
+
+        <dl class="demo-contract">
+          <div><dt>Entrada</dt><dd>REST + OpenAPI</dd></div>
+          <div><dt>Servicio interno</dt><dd>gRPC</dd></div>
+          <div><dt>Seguridad</dt><dd>OAuth2 + JWT</dd></div>
+          <div><dt>Consistencia</dt><dd>SAGA + Outbox</dd></div>
+          <div><dt>Entrega</dt><dd>At least once</dd></div>
+        </dl>
+      </section>
+
+      <div id="simulator" class="simulator-anchor">
+        <PaymentLab client:load />
+      </div>
+
+      <section class="architecture-section" aria-labelledby="architecture-title">
+        <div class="section-copy">
+          <h2 id="architecture-title">La interfaz muestra decisiones, no sólo pantallas.</h2>
+          <p>
+            Cada evento del simulador corresponde a una responsabilidad que puede implementarse como puerto,
+            adaptador o servicio independiente. Ésta es la arquitectura objetivo del laboratorio.
+          </p>
+        </div>
+
+        <div class="architecture-table-wrap">
+          <table class="architecture-table">
+            <thead>
+              <tr><th>Capa</th><th>Tecnología</th><th>Contrato</th><th>Responsabilidad</th></tr>
+            </thead>
+            <tbody>
+              {architectureLayers.map((item) => (
+                <tr>
+                  <th scope="row" data-label="Capa">{item.layer}</th>
+                  <td data-label="Tecnología">{item.technology}</td>
+                  <td data-label="Contrato">{item.contract}</td>
+                  <td data-label="Responsabilidad">{item.responsibility}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="evolution-section" aria-labelledby="evolution-title">
+        <div class="section-copy">
+          <h2 id="evolution-title">Del prototipo público a una plataforma distribuida.</h2>
+          <p>Supabase acelera la primera persistencia; el objetivo final conserva límites de dominio y adaptadores reemplazables.</p>
+        </div>
+        <ol class="evolution-path">
+          {evolutionSteps.map((step, index) => (
+            <li>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <div><h3>{step.title}</h3><p>{step.detail}</p></div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </main>
+
+    <footer class="demo-footer">
+      <p>Demo educativo · sin dinero real · sin datos sensibles</p>
+      <a href="/">Volver al portafolio ↑</a>
+    </footer>
+  </div>
+</Layout>
